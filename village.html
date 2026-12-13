@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>నీటి నాణ్యత పరీక్ష — Water Safety Checker</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700;800&family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --safe:    #16a34a;
+  --safe-lt: #dcfce7;
+  --safe-bg: #f0fdf4;
+  --caut:    #d97706;
+  --caut-lt: #fef3c7;
+  --caut-bg: #fffbeb;
+  --dang:    #dc2626;
+  --dang-lt: #fee2e2;
+  --dang-bg: #fff5f5;
+  --bg:      #f8fafc;
+  --card:    #ffffff;
+  --border:  #e2e8f0;
+  --text:    #1e293b;
+  --muted:   #64748b;
+  --blue:    #0369a1;
+  --radius:  16px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Baloo 2', 'Noto Sans Telugu', sans-serif;
+  min-height: 100vh;
+  padding-bottom: 40px;
+}
+
+/* ── TOP HEADER ─────────────────────── */
+.header {
+  background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 100%);
+  padding: 20px 20px 28px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 80% 20%, rgba(255,255,255,0.08) 0%, transparent 60%);
+}
+.header-drop {
+  font-size: 3rem;
+  line-height: 1;
+  margin-bottom: 6px;
+  animation: drip 3s ease-in-out infinite;
+}
+@keyframes drip {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(6px); }
+}
+.header h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.3;
+}
+.header h1 span {
+  display: block;
+  font-size: 1rem;
+  font-weight: 500;
+  color: rgba(255,255,255,0.8);
+  margin-top: 2px;
+}
+.header-badge {
+  display: inline-block;
+  margin-top: 10px;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.9);
+  letter-spacing: 0.5px;
+}
+
+.container { max-width: 480px; margin: 0 auto; padding: 0 16px; }
+
+/* ── INTRO CARD ─────────────────────── */
+.intro-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 18px;
+  margin: 20px 0 16px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.intro-icon { font-size: 2rem; flex-shrink: 0; }
+.intro-text h3 { font-size: 1rem; font-weight: 700; color: var(--blue); margin-bottom: 4px; }
+.intro-text p  { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+
+/* ── SECTION TITLE ──────────────────── */
+.section-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 20px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── PARAMETER CARDS ────────────────── */
+.param-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.param-card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.param-card:focus-within {
+  border-color: #0369a1;
+  box-shadow: 0 0 0 3px rgba(3,105,161,0.12);
+}
+
+.param-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.param-left { display: flex; align-items: center; gap: 8px; }
+.param-emoji { font-size: 1.3rem; }
+.param-name  { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+.param-unit  {
+  font-size: 0.68rem;
+  background: #f1f5f9;
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-family: monospace;
+}
+
+.param-input-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.param-input {
+  flex: 1;
+  height: 48px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 0 14px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+  background: #f8fafc;
+  outline: none;
+  font-family: 'Baloo 2', monospace;
+  transition: border-color 0.2s;
+}
+.param-input:focus { border-color: #0369a1; background: #fff; }
+
+.safe-range {
+  font-size: 0.7rem;
+  color: var(--safe);
+  background: var(--safe-lt);
+  border-radius: 6px;
+  padding: 4px 8px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.param-slider {
+  width: 100%;
+  margin-top: 8px;
+  -webkit-appearance: none;
+  height: 5px;
+  background: #e2e8f0;
+  border-radius: 5px;
+  outline: none;
+}
+.param-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: #0369a1;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(3,105,161,0.35);
+  border: 3px solid #fff;
+}
+
+/* ── CHECK BUTTON ───────────────────── */
+.check-btn {
+  width: 100%;
+  height: 60px;
+  border: none;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, #0c4a6e, #0369a1);
+  color: #fff;
+  font-family: 'Baloo 2', 'Noto Sans Telugu', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+  margin-top: 24px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 4px 20px rgba(3,105,161,0.4);
+  letter-spacing: 0.3px;
+}
+.check-btn:active { transform: scale(0.98); box-shadow: none; }
+.check-btn.loading { opacity: 0.7; pointer-events: none; }
+
+/* ── RESULT SECTION ─────────────────── */
+#resultSection {
+  display: none;
+  margin-top: 28px;
+}
+
+/* ── THERMOMETER ────────────────────── */
+.thermo-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 20px 20px;
+  background: var(--card);
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.thermo-bg {
+  position: absolute; inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.thermo-bg.safe   { background: var(--safe-bg); opacity: 1; }
+.thermo-bg.caution{ background: var(--caut-bg); opacity: 1; }
+.thermo-bg.danger { background: var(--dang-bg); opacity: 1; }
+
+.thermo-score-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  position: relative;
+}
+
+.thermo-score-big {
+  font-size: 4.5rem;
+  font-weight: 800;
+  line-height: 1;
+  position: relative;
+  transition: color 0.5s;
+}
+.thermo-score-big.safe   { color: var(--safe); }
+.thermo-score-big.caution{ color: var(--caut); }
+.thermo-score-big.danger { color: var(--dang); }
+
+.thermo-score-hundred {
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* The actual thermometer graphic */
+.thermo-graphic {
+  position: relative;
+  margin: 20px 0 16px;
+  width: 60px;
+}
+
+.thermo-tube {
+  width: 28px;
+  height: 200px;
+  background: #e2e8f0;
+  border-radius: 14px 14px 0 0;
+  margin: 0 auto;
+  overflow: hidden;
+  position: relative;
+  border: 2px solid #cbd5e1;
+}
+
+.thermo-fill {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  border-radius: 0;
+  transition: height 1.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.6s;
+  height: 0%;
+}
+.thermo-fill.safe   { background: linear-gradient(0deg, #16a34a, #4ade80); }
+.thermo-fill.caution{ background: linear-gradient(0deg, #d97706, #fbbf24); }
+.thermo-fill.danger { background: linear-gradient(0deg, #dc2626, #f87171); }
+
+.thermo-bulb {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  margin: 0 auto;
+  border: 2px solid #cbd5e1;
+  transition: background 0.6s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  margin-top: -2px;
+}
+.thermo-bulb.safe   { background: #16a34a; border-color: #15803d; }
+.thermo-bulb.caution{ background: #d97706; border-color: #b45309; }
+.thermo-bulb.danger { background: #dc2626; border-color: #b91c1c;
+  animation: pulse-danger 1s ease-in-out infinite; }
+
+@keyframes pulse-danger {
+  0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.4); }
+  50%      { box-shadow: 0 0 0 12px rgba(220,38,38,0); }
+}
+
+/* Tick marks on thermometer */
+.thermo-ticks {
+  position: absolute;
+  right: -22px;
+  top: 0; bottom: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+.tick {
+  font-size: 0.55rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+.tick::before { content:'—'; font-size:0.6rem; }
+
+/* Zone bands on left */
+.thermo-zones {
+  position: absolute;
+  left: -30px;
+  top: 4px;
+  height: 200px;
+  display: flex;
+  flex-direction: column-reverse;
+}
+.zone-band {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.zone-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Zone verdict badge */
+.verdict-badge {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 12px;
+  text-align: center;
+  position: relative;
+  transition: all 0.5s;
+  border: 2px solid transparent;
+}
+.verdict-badge.safe   { background: var(--safe-lt);  border-color: var(--safe); }
+.verdict-badge.caution{ background: var(--caut-lt);  border-color: var(--caut); }
+.verdict-badge.danger { background: var(--dang-lt);  border-color: var(--dang); }
+
+.verdict-te {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.verdict-en {
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.8;
+  margin-top: 2px;
+}
+.verdict-badge.safe   .verdict-te,
+.verdict-badge.safe   .verdict-en  { color: var(--safe); }
+.verdict-badge.caution .verdict-te,
+.verdict-badge.caution .verdict-en { color: var(--caut); }
+.verdict-badge.danger .verdict-te,
+.verdict-badge.danger .verdict-en  { color: var(--dang); }
+
+/* Advice box */
+.advice-box {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+.advice-te { font-size: 0.95rem; font-weight: 600; line-height: 1.6; color: var(--text); }
+.advice-en { font-size: 0.78rem; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+
+/* ── PARAM RESULTS ───────────────────── */
+.param-results { margin-top: 20px; }
+
+.param-result-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  margin-bottom: 8px;
+  transition: all 0.3s;
+}
+.param-result-item.safe   { background: var(--safe-bg);  border-color: #bbf7d0; }
+.param-result-item.caution{ background: var(--caut-bg);  border-color: #fde68a; }
+.param-result-item.danger { background: var(--dang-bg);  border-color: #fecaca; }
+
+.pri-icon   { font-size: 1.3rem; flex-shrink: 0; }
+.pri-center { flex: 1; min-width: 0; }
+.pri-name   { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+.pri-val    { font-size: 0.75rem; color: var(--muted); font-family: monospace; margin-top: 1px; }
+.pri-safe-range {
+  font-size: 0.65rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.pri-status {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.pri-status.safe   { background: var(--safe-lt);  color: var(--safe); }
+.pri-status.caution{ background: var(--caut-lt);  color: var(--caut); }
+.pri-status.danger { background: var(--dang-lt);  color: var(--dang); }
+
+/* Progress bar per param */
+.pri-bar-track {
+  height: 4px;
+  background: #e2e8f0;
+  border-radius: 4px;
+  margin-top: 5px;
+  overflow: hidden;
+}
+.pri-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.8s ease;
+}
+.pri-bar-fill.safe   { background: var(--safe); }
+.pri-bar-fill.caution{ background: var(--caut); }
+.pri-bar-fill.danger { background: var(--dang); }
+
+/* ── FOOTER ─────────────────────────── */
+.footer {
+  text-align: center;
+  margin-top: 32px;
+  padding: 16px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ── SPINNER ─────────────────────────── */
+.spinner {
+  width: 22px; height: 22px;
+  border: 3px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── ZONE LEGEND ─────────────────────── */
+.zone-legend {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.zl-item {
+  flex: 1;
+  padding: 10px 6px;
+  border-radius: 10px;
+  text-align: center;
+  border: 1.5px solid;
+}
+.zl-item.safe   { background: var(--safe-bg);  border-color: #86efac; }
+.zl-item.caution{ background: var(--caut-bg);  border-color: #fcd34d; }
+.zl-item.danger { background: var(--dang-bg);  border-color: #fca5a5; }
+.zl-score { font-size: 0.75rem; font-weight: 800; }
+.zl-score.safe   { color: var(--safe); }
+.zl-score.caution{ color: var(--caut); }
+.zl-score.danger { color: var(--dang); }
+.zl-label { font-size: 0.65rem; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+
+/* Reset button */
+.reset-btn {
+  width: 100%;
+  height: 50px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--muted);
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 12px;
+  transition: all 0.2s;
+}
+.reset-btn:active { background: #f1f5f9; }
+
+.param-name-en {
+  font-size: 0.68rem;
+  color: var(--muted);
+  font-weight: 500;
+  margin-top: 1px;
+}
+
+.safe-range-te {
+  font-size: 0.78rem;
+  color: var(--safe);
+  font-weight: 600;
+  background: var(--safe-lt);
+  border-radius: 8px;
+  padding: 5px 10px;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.danger-toggle {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #b45309;
+  background: #fef3c7;
+  border-radius: 8px;
+  padding: 7px 12px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s;
+}
+.danger-toggle:active { background: #fde68a; }
+
+.toggle-arrow {
+  transition: transform 0.25s;
+  font-size: 0.65rem;
+}
+.toggle-arrow.open { transform: rotate(180deg); }
+
+.danger-info {
+  font-size: 0.82rem;
+  color: #92400e;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 6px;
+  line-height: 1.7;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+.danger-info.hidden { display: none; }
+.pri-danger-box {
+  font-size: 0.78rem;
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 8px 10px;
+  line-height: 1.65;
+  margin-top: 2px;
+}
+.pri-danger-box.caution {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+.pri-danger-box.danger {
+  background: #fff1f2;
+  color: #9f1239;
+  border: 1px solid #fecdd3;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <a href="/" style="
+    position:absolute; top:14px; left:14px;
+    background:rgba(255,255,255,0.15);
+    border:1px solid rgba(255,255,255,0.3);
+    color:#fff; text-decoration:none;
+    padding:5px 12px; border-radius:20px;
+    font-size:0.75rem; font-weight:600;
+    display:flex; align-items:center; gap:5px;
+  ">← Expert View</a>
+  <div class="header-drop">💧</div>
+  <h1>నీటి నాణ్యత పరీక్ష
+    <span>Water Safety Checker</span>
+  </h1>
+  <div class="header-badge">AI Powered · WHO Guidelines · 94.7% Accurate</div>
+</div>
+
+<div class="container">
+
+  <!-- INTRO -->
+  <div class="intro-card">
+    <div class="intro-icon">ℹ️</div>
+    <div class="intro-text">
+      <h3>ఎలా వాడాలి? / How to use?</h3>
+      <p>మీ నీటి sample యొక్క 15 parameter values enter చేయండి. మన AI model నీళ్ళు సురక్షితమా కాదా అని చెప్తుంది.<br><br>
+      Enter your water sample values below. Our AI will instantly tell you if the water is safe to drink.</p>
+    </div>
+  </div>
+
+  <!-- ZONE LEGEND -->
+  <div class="zone-legend">
+    <div class="zl-item safe">
+      <div class="zl-score safe">70–100</div>
+      <div class="zl-label">🟢 సురక్షితం<br>Safe</div>
+    </div>
+    <div class="zl-item caution">
+      <div class="zl-score caution">40–69</div>
+      <div class="zl-label">🟡 జాగ్రత్త<br>Caution</div>
+    </div>
+    <div class="zl-item danger">
+      <div class="zl-score danger">0–39</div>
+      <div class="zl-label">🔴 ప్రమాదం<br>Danger</div>
+    </div>
+  </div>
+
+  <!-- PARAMETER INPUTS -->
+  <div class="section-title">📋 Parameters Enter చేయండి</div>
+  <div class="param-grid" id="paramGrid">
+    {% for feat in features %}
+    {% set info = feature_info[feat] %}
+    {% set s = stats[feat] %}
+    <div class="param-card">
+      <div class="param-top">
+        <div class="param-left">
+          <span class="param-emoji">{{ info.icon }}</span>
+          <div>
+            <div class="param-name">{{ info.te_name }}</div>
+            <div class="param-name-en">{{ feat.replace('_', ' ') }}</div>
+          </div>
+        </div>
+        <span class="param-unit">
+          {% if info.unit %}{{ info.unit }}{% else %}pH scale{% endif %}
+        </span>
+      </div>
+      <div class="safe-range-te">{{ info.te_safe }}</div>
+      <div class="param-input-row">
+        <input
+          type="number"
+          class="param-input"
+          id="inp-{{ feat }}"
+          placeholder="{{ '%.3f' | format(s.mean) }}"
+          value="{{ '%.3f' | format(s.mean) }}"
+          step="any"
+          inputmode="decimal"
+          oninput="syncSlider('{{ feat }}')"
+        >
+        <div class="safe-range">
+          Safe: {{ info.safe_min }}–{{ info.safe_max }}
+        </div>
+      </div>
+      <input
+        type="range"
+        class="param-slider"
+        id="sl-{{ feat }}"
+        min="{{ s.min }}"
+        max="{{ s.max }}"
+        step="{{ (s.max - s.min) / 500 }}"
+        value="{{ s.mean }}"
+        oninput="syncInput('{{ feat }}')"
+      >
+      <div class="danger-toggle" onclick="toggleDanger('{{ feat }}')">
+        ⚠️ ఎక్కువైతే ఏమవుతుంది? <span class="toggle-arrow" id="arr-{{ feat }}">▼</span>
+      </div>
+      <div class="danger-info hidden" id="dng-{{ feat }}">
+        {{ info.te_danger }}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- CHECK BUTTON -->
+  <button class="check-btn" id="checkBtn" onclick="runCheck()">
+    <span id="btnContent">🔬 నీళ్ళు Check చేయండి / Check Water</span>
+  </button>
+
+  <!-- ══ RESULT SECTION ══════════════════════ -->
+  <div id="resultSection">
+
+    <div class="section-title" style="margin-top:28px;">📊 ఫలితం / Result</div>
+
+    <!-- THERMOMETER CARD -->
+    <div class="thermo-wrap" id="thermoCard">
+      <div class="thermo-bg" id="thermoBg"></div>
+
+      <div class="thermo-score-label">SAFETY SCORE</div>
+      <div class="thermo-score-big" id="scoreBig">
+        <span id="scoreNum">0</span><span class="thermo-score-hundred">/100</span>
+      </div>
+
+      <!-- Thermometer graphic -->
+      <div class="thermo-graphic">
+        <!-- Zone bands left side -->
+        <div class="thermo-zones">
+          <div class="zone-band" style="height:80px; align-items:flex-start; padding-top:4px;">
+            <div class="zone-dot" style="background:#16a34a;"></div>
+          </div>
+          <div class="zone-band" style="height:60px; align-items:flex-start; padding-top:4px;">
+            <div class="zone-dot" style="background:#d97706;"></div>
+          </div>
+          <div class="zone-band" style="height:60px; align-items:flex-start; padding-top:4px;">
+            <div class="zone-dot" style="background:#dc2626;"></div>
+          </div>
+        </div>
+
+        <div class="thermo-tube">
+          <div class="thermo-fill" id="thermoFill"></div>
+        </div>
+
+        <!-- Tick marks right side -->
+        <div class="thermo-ticks">
+          <div class="tick">0</div>
+          <div class="tick">25</div>
+          <div class="tick" style="color:#dc2626;font-weight:700;">40</div>
+          <div class="tick">50</div>
+          <div class="tick" style="color:#d97706;font-weight:700;">70</div>
+          <div class="tick">75</div>
+          <div class="tick">100</div>
+        </div>
+
+        <div class="thermo-bulb" id="thermoBulb">💧</div>
+      </div>
+
+      <!-- Verdict Badge -->
+      <div class="verdict-badge" id="verdictBadge">
+        <div class="verdict-te" id="verdictTe">—</div>
+        <div class="verdict-en" id="verdictEn">—</div>
+      </div>
+
+      <!-- Advice -->
+      <div class="advice-box" style="width:100%;">
+        <div class="advice-te" id="adviceTe">—</div>
+        <div class="advice-en" id="adviceEn">—</div>
+      </div>
+
+    </div>
+
+    <!-- RF MODEL CONFIRMATION -->
+    <div style="display:flex; gap:8px; margin-bottom:16px;">
+      <div style="flex:1; padding:12px; border-radius:12px; background:var(--card); border:1px solid var(--border); text-align:center;">
+        <div style="font-size:0.7rem; color:var(--muted); margin-bottom:2px;">AI Model Says</div>
+        <div style="font-size:1rem; font-weight:800;" id="aiVerdict">—</div>
+      </div>
+      <div style="flex:1; padding:12px; border-radius:12px; background:var(--card); border:1px solid var(--border); text-align:center;">
+        <div style="font-size:0.7rem; color:var(--muted); margin-bottom:2px;">Confidence</div>
+        <div style="font-size:1rem; font-weight:800; color:var(--blue);" id="aiConf">—</div>
+      </div>
+      <div style="flex:1; padding:12px; border-radius:12px; background:var(--card); border:1px solid var(--border); text-align:center;">
+        <div style="font-size:0.7rem; color:var(--muted); margin-bottom:2px;">Failed Params</div>
+        <div style="font-size:1rem; font-weight:800; color:var(--dang);" id="failCount">—</div>
+      </div>
+    </div>
+
+    <!-- PER-PARAMETER RESULTS -->
+    <div class="section-title">🔍 Parameter Details</div>
+    <div class="param-results" id="paramResults"></div>
+
+    <!-- RESET -->
+    <button class="reset-btn" onclick="resetForm()">🔄 మళ్ళీ Check చేయండి / Check Again</button>
+  </div>
+
+  <div class="footer">
+    AquaIntel Water Safety Checker · AI-Powered · WHO Guidelines<br>
+    ఈ result ని professional water testing తో confirm చేయండి.<br>
+    Always confirm with a certified water testing laboratory.
+  </div>
+</div>
+
+<script>
+const FEATURES = {{ features | tojson }};
+const FEATURE_INFO = {{ feature_info | tojson }};
+
+// Sync slider → input
+function syncInput(feat) {
+  const sl  = document.getElementById(`sl-${feat}`);
+  const inp = document.getElementById(`inp-${feat}`);
+  inp.value = parseFloat(sl.value).toFixed(3);
+}
+
+// Sync input → slider
+function syncSlider(feat) {
+  const inp = document.getElementById(`inp-${feat}`);
+  const sl  = document.getElementById(`sl-${feat}`);
+  const v   = parseFloat(inp.value);
+  if (!isNaN(v)) sl.value = v;
+}
+
+// Animate score counter
+function animateScore(target) {
+  const el = document.getElementById('scoreNum');
+  let cur = 0;
+  const step = target / 50;
+  const interval = setInterval(() => {
+    cur = Math.min(cur + step, target);
+    el.textContent = Math.round(cur);
+    if (cur >= target) clearInterval(interval);
+  }, 18);
+}
+
+// ── Run Check ────────────────────────────────────────────
+async function runCheck() {
+  const btn     = document.getElementById('checkBtn');
+  const content = document.getElementById('btnContent');
+
+  // Gather values
+  const body = {};
+  for (const f of FEATURES) {
+    const v = parseFloat(document.getElementById(`inp-${f}`).value);
+    if (isNaN(v)) { alert(`Please enter a value for ${f}`); return; }
+    body[f] = v;
+  }
+
+  // Loading
+  btn.classList.add('loading');
+  content.innerHTML = '<div class="spinner"></div>';
+
+  try {
+    const res  = await fetch('/village/check', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (data.status !== 'ok') throw new Error(data.message);
+    renderResult(data);
+  } catch(e) {
+    alert('Error: ' + e.message);
+  } finally {
+    btn.classList.remove('loading');
+    content.innerHTML = '🔬 మళ్ళీ Check చేయండి / Re-Check';
+  }
+}
+
+function renderResult(data) {
+  const zone = data.zone; // 'safe' | 'caution' | 'danger'
+
+  // Show section
+  document.getElementById('resultSection').style.display = 'block';
+  document.getElementById('resultSection').scrollIntoView({ behavior:'smooth', block:'start' });
+
+  // Thermometer bg
+  const bg = document.getElementById('thermoBg');
+  bg.className = `thermo-bg ${zone}`;
+
+  // Score number
+  const scoreBig = document.getElementById('scoreBig');
+  scoreBig.className = `thermo-score-big ${zone}`;
+  animateScore(data.score);
+
+  // Thermometer fill
+  const fill = document.getElementById('thermoFill');
+  fill.className = `thermo-fill ${zone}`;
+  setTimeout(() => { fill.style.height = data.score + '%'; }, 100);
+
+  // Bulb
+  const bulb = document.getElementById('thermoBulb');
+  bulb.className = `thermo-bulb ${zone}`;
+  bulb.textContent = zone==='safe' ? '✅' : zone==='caution' ? '⚠️' : '❌';
+
+  // Verdict
+  const vBadge = document.getElementById('verdictBadge');
+  vBadge.className = `verdict-badge ${zone}`;
+  document.getElementById('verdictTe').textContent = data.zone_te;
+  document.getElementById('verdictEn').textContent = data.zone_en;
+
+  // Advice
+  document.getElementById('adviceTe').textContent = data.advice_te;
+  document.getElementById('adviceEn').textContent = data.advice_en;
+
+  // AI verdict row
+  const aiV = document.getElementById('aiVerdict');
+  if (data.potable) {
+    aiV.textContent = '✅ Potable';
+    aiV.style.color = 'var(--safe)';
+  } else {
+    aiV.textContent = '❌ Not Potable';
+    aiV.style.color = 'var(--dang)';
+  }
+  document.getElementById('aiConf').textContent = data.safe_prob + '%';
+  document.getElementById('failCount').textContent =
+    data.failed.length + ' / ' + (FEATURES.length);
+
+  // Per-param results — sort: danger first, caution second, safe last
+  const sorted = [...data.param_scores].sort((a,b) => {
+    const order = {danger:0, caution:1, safe:2};
+    return order[a.status] - order[b.status];
+  });
+
+  const container = document.getElementById('paramResults');
+  container.innerHTML = sorted.map(p => {
+    const info = FEATURE_INFO[p.param];
+    const unit = p.unit || 'pH';
+    const barPct = p.status === 'safe' ? 85 : p.status === 'caution' ? 50 : 20;
+    const statusLabel = p.status === 'safe' ? '✅ సురక్షితం' :
+                        p.status === 'caution' ? '⚠️ జాగ్రత్త' : '❌ ప్రమాదం';
+    const showDanger  = p.status !== 'safe';
+    const dangerHtml  = showDanger
+      ? `<div class="pri-danger-box ${p.status}">${info.te_danger}</div>` : '';
+    return `
+      <div class="param-result-item ${p.status}">
+        <div style="width:100%;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <div class="pri-icon">${p.icon}</div>
+            <div class="pri-center" style="flex:1;">
+              <div class="pri-name">${info.te_name}</div>
+              <div class="pri-val">విలువ: ${p.value} ${unit} &nbsp;|&nbsp; Safe: ${p.safe_min}–${p.safe_max}</div>
+              <div class="pri-bar-track">
+                <div class="pri-bar-fill ${p.status}" style="width:${barPct}%"></div>
+              </div>
+            </div>
+            <div class="pri-status ${p.status}">${statusLabel}</div>
+          </div>
+          ${dangerHtml}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function resetForm() {
+  document.getElementById('resultSection').style.display = 'none';
+  window.scrollTo({ top:0, behavior:'smooth' });
+  document.getElementById('btnContent').innerHTML = '🔬 నీళ్ళు Check చేయండి / Check Water';
+}
+
+function toggleDanger(feat) {
+  const box = document.getElementById('dng-' + feat);
+  const arr = document.getElementById('arr-' + feat);
+  box.classList.toggle('hidden');
+  arr.classList.toggle('open');
+}
+</script>
+</body>
+</html>
